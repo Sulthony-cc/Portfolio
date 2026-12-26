@@ -1,0 +1,42 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sulthony Personal Portfolio</title>
+<meta name="description" content="Portfolio Sulthony (Thony): desain grafis, digital marketing, pembuatan konten, dan web development.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head><body>
+<header><b>Sulthony</b><a href="#home">Beranda</a><a href="#about">Tentang</a><a href="#portfolio">Portfolio</a><a href="#certificates">Sertifikat &amp; Pengalaman</a><a href="#contact">Kontak</a></header>
+<main id="app">Memuat…</main><footer>© Sulthony Personal Portfolio</footer><dialog id="box"></dialog>
+<script>
+    
+let D,filter="Semua";
+const $=s=>document.querySelector(s);
+const e=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const url=u=>/^(https?:\/\/|uploads\/)/i.test(u||"")?e(u):"";
+const img=(src,alt,cls)=>url(src)?`<img class="${cls}" src="${url(src)}" alt="${e(alt)}" loading="lazy">`:`<div class="${cls}">${e(alt)}</div>`;
+const chips=s=>(s||"").split(",").filter(x=>x.trim()).map(x=>`<span class="chip">${e(x.trim())}</span>`).join("")||"<p>Belum ditambahkan.</p>";
+const latest=a=>[...a].sort((x,y)=>(y.date||"").localeCompare(x.date||""));
+const link=(u,t,c="btn")=>url(u)?`<a class="${c}" href="${url(u)}" target="_blank" rel="noopener">${t}</a>`:"";
+const work=w=>`<article class="card"><button class="thumb" data-w="${D.works.indexOf(w)}">${url(w.image)?img(w.image,w.title,"thumb"):w.video?"▶ Tonton video":e(w.title)}</button><div class="pad"><h3>${e(w.title)}</h3><small>${e([w.category,w.type,w.date].filter(Boolean).join(", "))}</small><p>${e(w.description)}</p>${w.video?`<button class="btn" data-w="${D.works.indexOf(w)}">Tonton</button>`:""}${link(w.link,"Lihat konten asli")}</div></article>`;
+const cert=c=>`<article class="card">${url(c.image)?`<button class="thumb" data-c="${e(c.image)}">${img(c.image,c.title,"thumb")}</button>`:`<div class="thumb">${e(c.title)}</div>`}<div class="pad"><h3>${e(c.title)}</h3><small>${e([c.issuer,c.category,c.date].filter(Boolean).join(", "))}</small><p>${e(c.description)}</p>${link(c.pdf,"Buka PDF")}</div></article>`;
+const jobs=a=>a.map(x=>`<p><b>${e(x.role)}</b>, ${e(x.company)}<br><small>${e(x.period)}</small><br>${e(x.description)}</p>`).join("")||"<p>Belum ditambahkan.</p>";
+const grid=(a,f)=>a.length?`<div class="grid">${a.map(f).join("")}</div>`:"<p>Belum ada konten.</p>";
+function contact(){const c=D.contacts,wa=(c.whatsapp||"").replace(/\D/g,"").replace(/^0/,"62");
+const items=[["Email",c.email&&"mailto:"+c.email,"fa-solid fa-envelope"],["WhatsApp",wa&&"https://wa.me/"+wa,"fa-brands fa-whatsapp"],["Instagram",c.instagram,"fa-brands fa-instagram"],["LinkedIn",c.linkedin,"fa-brands fa-linkedin"],["TikTok",c.tiktok,"fa-brands fa-tiktok"],["GitHub",c.github,"fa-brands fa-github"]].filter(x=>x[1]);
+return `<h1>Hubungi saya</h1><p class="icons">${items.map(([n,u,i])=>`<a class="btn" href="${e(/^(mailto|https?):/.test(u)?u:"https://"+u)}" target="_blank" rel="noopener"><i class="${i}"></i> ${n}</a>`).join("")||"Kontak belum ditambahkan."}</p>${c.email?`<form id="f"><input name="n" placeholder="Nama Anda" required><textarea name="m" rows="5" placeholder="Pesan Anda" required></textarea><button class="btn main">Kirim lewat aplikasi email</button></form>`:""}`}
+function render(){const p=D.profile,page=location.hash.slice(1)||"home";let h;
+if(page==="about")h=`<div class="hero"><div><h1>Tentang saya</h1><p>${e(p.bio)}</p><h2>Pendidikan</h2><p>${e(p.education)||"Belum ditambahkan."}</p></div>${img(p.photo,"Foto profil","photo")}</div><h2>Keahlian</h2>${chips(p.skills)}<h2>Kemampuan nonteknis</h2>${chips(p.softSkills)}<h2>Software yang dikuasai</h2>${chips(p.software)}<h2>Minat</h2>${chips(p.interests)}<h2>Pengalaman kerja dan organisasi</h2>${jobs(D.experience)}`;
+else if(page==="portfolio"){const cats=["Semua","Graphic Design","Digital Marketing","Video & Content","Website & Development"];h=`<h1>Portfolio saya</h1><p>${cats.map(c=>`<button class="btn ${c===filter?"main":""}" data-f="${e(c)}">${e(c)}</button>`).join("")}</p>${grid(latest(D.works).filter(w=>filter==="Semua"||w.category===filter),work)}`}
+else if(page==="certificates")h=`<h1>Sertifikat</h1>${grid(latest(D.certificates),cert)}<h2>Pengalaman kerja</h2>${jobs(D.experience)}`;
+else if(page==="contact")h=contact();
+else h=`<div class="hero"><div><h1>${e(p.name)} (${e(p.nickname)})</h1><p><b>${e(p.roles)}</b></p><h2>${e(p.headline)}</h2><p>${e(p.bio)}</p><a class="btn main" href="#portfolio">Lihat Portfolio Saya</a>${url(p.cv)?`<a class="btn" href="${url(p.cv)}" download>Unduh CV</a>`:""}<a class="btn" href="#contact">Hubungi Saya</a></div>${img(p.photo,"Foto profil","photo")}</div><h2>Keahlian utama</h2>${chips(p.skills)}<h2>Karya pilihan</h2>${grid(latest(D.works).slice(0,3),work)}<h2>Pengalaman</h2>${jobs(D.experience.slice(0,2))}<h2>Sertifikat terbaru</h2>${grid(latest(D.certificates).slice(0,3),cert)}`;
+$("#app").innerHTML=h;document.querySelectorAll("header a").forEach(a=>a.classList.toggle("on",a.hash==="#"+page))}
+function show(h){$("#box").innerHTML=`<button class="btn" data-x>Tutup</button>${h}`;$("#box").showModal()}
+document.addEventListener("click",ev=>{const t=ev.target.closest("[data-f],[data-w],[data-c],[data-x]");if(!t)return;const d=t.dataset;
+if("x"in d)$("#box").close();else if(d.f){filter=d.f;render()}else if(d.c)show(img(d.c,"Sertifikat",""));
+else{const w=D.works[d.w],y=(w.video||"").match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/);
+show(y?`<iframe src="https://www.youtube.com/embed/${y[1]}" allowfullscreen></iframe>`:/\.(mp4|webm)$/i.test(w.video)?`<video src="${url(w.video)}" controls autoplay></video>`:w.video?link(w.video,"Tonton di platform asli"):img(w.image,w.title,""))}});
+$("#box").addEventListener("close",()=>$("#box").innerHTML="");
+document.addEventListener("submit",ev=>{ev.preventDefault();const f=ev.target;location.href=`mailto:${D.contacts.email}?subject=${encodeURIComponent("Pesan portfolio dari "+f.n.value)}&body=${encodeURIComponent(f.m.value)}`});
+onhashchange=()=>{render();scrollTo(0,0)};
+fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{D=j;render()}).catch(()=>$("#app").textContent="data.json gagal dimuat.");
+</script></body></html>
